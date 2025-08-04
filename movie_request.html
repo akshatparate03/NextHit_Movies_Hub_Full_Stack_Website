@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextHit: Movies Hub</title>
+    <link rel="Icon" href="NextHit_Logo.png" type="image/x-ico">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="wrapper">
+        <nav class="navbar">
+            <div class="logo">
+                <img src="NextHit_Logo.png" alt="NextHit_Logo" class="logo-img"> NextHit
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="disclaimer.html">Disclaimer</a>
+                <a href="movie_request.html">Movie Request</a>
+            </div>
+        </nav>
+        <section class="slider">
+            <div class="slider-wrapper">
+                <div class="slider-track" id="sliderTrack">
+                    <img src="Animal.webp" alt="Animal">
+                    <img src="KGF2.jpg" alt="KGF2">
+                    <img src="Pushpa2.jpg" alt="Pushpa2">
+                    <img src="Bahubali2.webp" alt="Bahubali2">
+                    <img src="KGF.jpg" alt="KGF">
+                    <img src="Pushpa1.webp" alt="Pushpa1">
+                    <img src="Bahubali1.webp" alt="Bahubali1">
+                    <img src="Leo.jpg" alt="Leo">
+                    <img src="RRR.jpg" alt="RRR">
+                    <img src="Kannapa.jpg" alt="Kannapa">
+                    <img src="Saiyaara.webp" alt="Saiyaara">
+                    <img src="Kingdom.webp" alt="Kingdom">
+                    <img src="Saaho.jpg" alt="Saaho">
+                    <!-- Duplicate Images -->
+                    <img src="Animal.webp" alt="Animal">
+                    <img src="KGF2.jpg" alt="KGF2">
+                    <img src="Pushpa2.jpg" alt="Pushpa2">
+                    <img src="Bahubali2.webp" alt="Bahubali2">
+                    <img src="KGF.jpg" alt="KGF">
+                    <img src="Pushpa1.webp" alt="Pushpa1">
+                    <img src="Bahubali1.webp" alt="Bahubali1">
+                    <img src="Leo.jpg" alt="Leo">
+                    <img src="RRR.jpg" alt="RRR">
+                    <img src="Kannapa.jpg" alt="Kannapa">
+                    <img src="Saiyaara.webp" alt="Saiyaara">
+                    <img src="Kingdom.webp" alt="Kingdom">
+                    <img src="Saaho.jpg" alt="Saaho">
+                </div>
+            </div>
+        </section>
+        <div class="notice">
+            <h4>||&nbsp; NextHit &nbsp;||
+                &nbsp; Believe In Quality Not In Quantity &nbsp;||
+                &nbsp; Download 4K Ultra HD Movies For Free &nbsp;||
+            </h4>
+        </div>
+
+        <div class="request-container">
+            <h1>Request a Movie</h1>
+            <form id="movie-request-form">
+                <div class="form-group">
+                    <input type="text" name="movieName" id="movieName" placeholder="Enter Movie Name" required />
+                </div>
+                <button type="submit">Send Request</button>
+            </form>
+
+            <div id="status-message" class="status-message" style="display: none;"></div>
+            <div class="note">Wait for at least 1 Day after sending the request...</div>
+        </div>
+
+        <script>
+            // Activated Page
+            const navLinks = document.querySelectorAll(".nav-links a");
+            navLinks.forEach((link) => {
+                if (link.href === window.location.href) {
+                    link.classList.add("active");
+                } else {
+                    link.classList.remove("active");
+                }
+                link.addEventListener("click", function () {
+                    navLinks.forEach((nav) => nav.classList.remove("active"));
+                    this.classList.add("active");
+                });
+            });
+
+            // Scrolling Images
+            const track = document.getElementById("sliderTrack");
+            const trackContent = track.innerHTML;
+            track.innerHTML += trackContent;
+            let sliderPosition = 0;
+
+            function moveSlider() {
+                sliderPosition -= 0.8;
+                if (Math.abs(sliderPosition) >= track.scrollWidth / 2) {
+                    sliderPosition = 0;
+                }
+                track.style.transform = `translateX(${sliderPosition}px)`;
+                requestAnimationFrame(moveSlider);
+            }
+            moveSlider();
+
+            // Movie Request
+            document.addEventListener("DOMContentLoaded", function () {
+                const scriptURL = "https://script.google.com/macros/s/AKfycbyAMgnBbYNZ9SiKIV14op-N0CJwphRPSmz6mG1DDQdkSdp95vE557I-QZJiUXG2p05F/exec";
+                const form = document.getElementById("movie-request-form");
+                const statusMessage = document.getElementById("status-message");
+
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    const formData = new FormData(form);
+
+                    // Show loading state
+                    statusMessage.style.display = "flex";
+                    statusMessage.className = "status-message status-loading";
+                    statusMessage.innerHTML = "Sending request...";
+
+                    fetch(scriptURL, {
+                        method: "POST",
+                        body: formData
+                    })
+                        .then(function (response) {
+                            // Show success message
+                            statusMessage.className = "status-message status-success";
+                            statusMessage.innerHTML = "✓ Request sent successfully!";
+                            form.reset();
+                        })
+                        .catch(function (error) {
+                            console.error("Error!", error.message);
+                            // Show error message
+                            statusMessage.className = "status-message status-error";
+                            statusMessage.innerHTML = "✗ Something went wrong.";
+                        });
+                });
+            });
+        </script>
+
+        <footer class="footer">
+            <p>2025 © NextHit | All Rights Reserved</p>
+            <nav>
+                <a href="index.html">Home</a> |
+                <a href="disclaimer.html">Disclaimer</a> |
+                <a href="movie_request.html">Movie Request</a>
+            </nav>
+        </footer>
+    </div>
+</body>
+
+</html>

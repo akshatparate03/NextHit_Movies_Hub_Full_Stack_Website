@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Details - NextHit: Movies Hub</title>
+    <link rel="Icon" href="NextHit_Logo.png" type="image/x-ico">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="wrapper">
+        <nav class="navbar">
+            <div class="logo">
+                <img src="NextHit_Logo.png" alt="NextHit_Logo" class="logo-img"> NextHit
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="disclaimer.html">Disclaimer</a>
+                <a href="movie_request.html">Movie Request</a>
+            </div>
+        </nav>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading Movie Details...</p>
+        </div>
+
+        <div class="error" id="error" style="display: none;">
+            <h2>Movie Not Found!</h2>
+            <p id="error-message">The requested movie could not be found.</p>
+            <a href="index.html" class="back-btn">Back to Home</a>
+        </div>
+
+        <main class="movie-details" id="movie-details" style="display: none;">
+            <div class="movie-header">
+                <div class="movie-poster-container">
+                    <img id="movie-poster" src="" alt="Movie Poster" class="movie-poster">
+                </div>
+                <div class="movie-info">
+                    <h1 id="movie-title" class="movie-title"></h1>
+                    <div class="movie-meta">
+                        <span id="movie-date"><i class="ri-calendar-event-fill"></i> </span>
+                        <span id="movie-duration"><i class="ri-time-fill"></i> </span>
+                        <span id="movie-language"><i class="ri-earth-fill"></i> </span>
+                        <span id="movie-print"><i class="ri-movie-2-fill"></i> </span>
+                    </div>
+                    <div id="movie-genres" class="genres"></div>
+                    <div class="story-section">
+                        <h3><i class="ri-book-open-fill"></i> Story</h3>
+                        <p id="movie-story" class="story-text"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="download-section">
+                <h2><i class="ri-download-2-fill"></i> Download Options</h2>
+                <div id="download-links" class="download-grid"></div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>2025 © NextHit | All Rights Reserved</p>
+            <nav>
+                <a href="index.html">Home</a> |
+                <a href="disclaimer.html">Disclaimer</a> |
+                <a href="movie_request.html">Movie Request</a>
+            </nav>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loadingElement = document.getElementById("loading");
+        const errorElement = document.getElementById("error");
+        const errorMessageElement = document.getElementById("error-message");
+        const movieDetailsElement = document.getElementById("movie-details");
+
+        // Movie detail elements
+        const moviePoster = document.getElementById("movie-poster");
+        const movieTitle = document.getElementById("movie-title");
+        const movieDate = document.getElementById("movie-date");
+        const movieDuration = document.getElementById("movie-duration");
+        const movieLanguage = document.getElementById("movie-language");
+        const moviePrint = document.getElementById("movie-print");
+        const movieGenres = document.getElementById("movie-genres");
+        const movieStory = document.getElementById("movie-story");
+        const downloadLinks = document.getElementById("download-links");
+        const movieTrailer = document.getElementById("movie-trailer");
+
+        // Get movie ID from URL parameters
+        function getMovieIdFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get("id");
+        }
+
+        // Load and display movie details
+        async function loadMovieDetails() {
+            try {
+                showLoading();
+
+                const movieId = getMovieIdFromURL();
+
+                if (!movieId) {
+                    throw new Error("No movie ID provided");
+                }
+
+                const response = await fetch("movies.json");
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const movies = await response.json();
+                const movie = movies.find((m) => m.id == movieId);
+
+                if (!movie) {
+                    throw new Error("Movie not found");
+                }
+
+                displayMovieDetails(movie);
+                hideLoading();
+            } catch (error) {
+                console.error("Error loading movie details:", error);
+                showError(error.message);
+            }
+        }
+
+        // Display movie details
+        function displayMovieDetails(movie) {
+            // Set movie poster and title
+            moviePoster.src = movie.poster;
+            moviePoster.alt = movie.name + " Poster";
+            movieTitle.textContent = movie.name;
+
+            // Format and set release date
+            const releaseDate = new Date(movie.releaseDate).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+            });
+
+            movieDate.innerHTML = `<i class="ri-calendar-event-fill"></i> ${releaseDate}`;
+            movieDuration.innerHTML = `<i class="ri-time-fill"></i> ${movie.duration}`;
+            movieLanguage.innerHTML = `<i class="ri-earth-fill"></i> ${movie.language}`;
+            moviePrint.innerHTML = `<i class="ri-movie-2-fill"></i> ${movie.print}`;
+
+            // Set genres
+            const genresHTML = movie.genres
+                .map((genre) => `<span class="genre-tag">${genre}</span>`)
+                .join("");
+            movieGenres.innerHTML = genresHTML;
+
+            // Set story
+            movieStory.textContent = movie.story;
+
+            // Set download links
+            const downloadLinksHTML = movie.downloadLinks
+                .map(
+                    (link) =>
+                        `<a href="${link.link}" class="download-btn" onclick="handleDownload('${movie.name}', '${link.quality}')">
+            <span class="quality">${link.quality}</span>
+            <span class="size">${link.size}</span>
+        </a>`
+                )
+                .join("");
+            downloadLinks.innerHTML = downloadLinksHTML;
+
+            // Update page title
+            document.title = `${movie.name} - NextHit`;
+        }
+
+        // Show loading state
+        function showLoading() {
+            loadingElement.style.display = "flex";
+            errorElement.style.display = "none";
+            movieDetailsElement.style.display = "none";
+        }
+
+        // Hide loading state
+        function hideLoading() {
+            loadingElement.style.display = "none";
+            movieDetailsElement.style.display = "block";
+        }
+
+        // Show error state
+        function showError(message) {
+            loadingElement.style.display = "none";
+            movieDetailsElement.style.display = "none";
+            errorElement.style.display = "flex";
+            errorMessageElement.textContent = message;
+        }
+
+        // Initialize the application
+        document.addEventListener("DOMContentLoaded", () => {
+            loadMovieDetails();
+        });
+
+        // Handle image loading errors
+        document.addEventListener("DOMContentLoaded", () => {
+            const poster = document.getElementById("movie-poster");
+            poster.addEventListener("error", function () {
+                this.src = "NextHit_Logo.png"; // Fallback image
+            });
+        });
+
+    </script>
+</body>
+
+</html>
